@@ -1,0 +1,9 @@
+{
+  "name": "Chaos Hub Deluxe Live",
+  "short_name": "ChaosHub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a1a",
+  "theme_color": "#8000ff",
+  "icons": []
+}

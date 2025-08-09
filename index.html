@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chaos Hub Deluxe Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  body { background:#1a1a1a; color:#ff0; font-family:sans-serif; padding:20px; }
+  button { padding:10px; margin:5px; background:#8000ff; color:#fff; border:none; }
+  .xp-bar { background:#333; border:1px solid #555; height:20px; width:100%; margin:10px 0; }
+  .xp-fill { background:#ff0; height:100%; width:0%; }
+</style>
+</head>
+<body>
+<h1>Chaos Hub — Deluxe Live</h1>
+<div>Level: <span id="level">0</span> | XP: <span id="xp">0</span></div>
+<div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+<button onclick="gainXp(10)">Complete Quest (+10 XP)</button>
+<button onclick="temptationTest()">Temptation Test</button>
+<script>
+const USER_ID = 'kenny'; // change if needed
+let profile = { xp: 0, level: 0, mischief: 0 };
+
+function render() {
+  document.getElementById('xp').textContent = profile.xp;
+  document.getElementById('level').textContent = profile.level;
+  document.getElementById('xpFill').style.width = Math.min(100, (profile.xp % 100)) + '%';
+}
+
+function updateLevel() {
+  profile.level = Math.floor(profile.xp / 100);
+}
+
+function saveAll() {
+  localStorage.setItem('chaosProfile', JSON.stringify(profile));
+}
+
+async function syncXp() {
+  try {
+    await fetch('/api/xp?user=' + encodeURIComponent(USER_ID), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        xp: profile.xp,
+        mischief: profile.mischief,
+        level: profile.level,
+        timestamp: new Date().toISOString()
+      })
+    });
+  } catch (e) { console.warn('Sync failed', e); }
+}
+
+function gainXp(amount) {
+  profile.xp += amount;
+  updateLevel(); saveAll(); render(); syncXp();
+}
+
+function temptationTest() {
+  if (Math.random() < 0.5) { gainXp(20); alert("Success! +20 XP"); }
+  else { profile.mischief += 1; saveAll(); render(); syncXp(); alert("Side-quest added! Mischief +1"); }
+}
+
+(function init() {
+  const stored = localStorage.getItem('chaosProfile');
+  if (stored) profile = JSON.parse(stored);
+  render();
+})();
+</script>
+</body>
+</html>
